@@ -6,9 +6,10 @@ export const IG_HIGHLIGHTS = {
   medical: 'https://www.instagram.com/stories/highlights/17945842952591232/',
 } as const
 
-// Mapping inferred title (from parseAbout) → IG highlight reel that documents it
+// Mapping entry title (from aboutme.txt) → IG highlight reel that documents it
 export const EXPERIENCE_LINKS: Record<string, string> = {
   'IoT Engineer': IG_HIGHLIGHTS.coding,
+  'IoT Backend & Dashboard': IG_HIGHLIGHTS.coding,
   'Medical Equipment Technician': IG_HIGHLIGHTS.medical,
 }
 

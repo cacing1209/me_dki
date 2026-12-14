@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
 import aboutTxt from '../aboutme.txt?raw'
 import { parseAbout } from './lib/parseAbout'
 import { useT } from './lib/i18n'
@@ -25,10 +24,8 @@ function Footer({ email }: { email?: string }) {
           <span className="text-[#ff3df0]">♥</span> {t('footer.solder')}"
         </span>
         <span className="flex items-center gap-2">
-          <motion.span
-            className="inline-block h-1.5 w-1.5 rounded-full bg-[#c6ff00]"
-            animate={{ opacity: [0.3, 1, 0.3] }}
-            transition={{ duration: 1.6, repeat: Infinity }}
+          <span
+            className="pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#c6ff00]"
             style={{ boxShadow: '0 0 8px #c6ff00' }}
           />
           {email ?? 'dikilmj@gmail.com'}

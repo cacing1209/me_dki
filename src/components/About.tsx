@@ -1,33 +1,58 @@
-import { motion } from 'framer-motion'
 import SectionHeading from './SectionHeading'
 import TiltCard from './TiltCard'
 import { useT } from '../lib/i18n'
+import { useReveal } from '../lib/reveal'
+import type { TKey } from '../lib/translations'
+
+const FACTS: { label: TKey; value: TKey; icon: string }[] = [
+  { label: 'about.fact_discipline', value: 'about.fact_discipline_v', icon: '⌬' },
+  { label: 'about.fact_years', value: 'about.fact_years_v', icon: '⏱' },
+  { label: 'about.fact_learning', value: 'about.fact_learning_v', icon: '📡' },
+  { label: 'about.fact_lang', value: 'about.fact_lang_v', icon: '⚡' },
+]
+
+function Fact({
+  label,
+  value,
+  icon,
+  index,
+}: {
+  label: string
+  value: string
+  icon: string
+  index: number
+}) {
+  const ref = useReveal<HTMLDivElement>()
+  return (
+    <div
+      ref={ref}
+      data-reveal=""
+      style={{ '--rx': '30px', '--rd': `${index * 0.1}s` } as React.CSSProperties}
+    >
+      <TiltCard className="glass glass-hover group flex items-center gap-4 rounded-xl p-5">
+        <div
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-xl"
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(179,71,255,0.3), rgba(90,247,255,0.2))',
+          }}
+        >
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="font-mono text-[10px] tracking-widest text-mist-2 uppercase">
+            {label}
+          </div>
+          <div className="truncate text-base font-semibold text-white">{value}</div>
+        </div>
+      </TiltCard>
+    </div>
+  )
+}
 
 export default function About() {
   const { t } = useT()
-
-  const facts = [
-    {
-      label: t('about.fact_discipline'),
-      value: t('about.fact_discipline_v'),
-      icon: '⌬',
-    },
-    {
-      label: t('about.fact_years'),
-      value: t('about.fact_years_v'),
-      icon: '⏱',
-    },
-    {
-      label: t('about.fact_learning'),
-      value: t('about.fact_learning_v'),
-      icon: '📡',
-    },
-    {
-      label: t('about.fact_lang'),
-      value: t('about.fact_lang_v'),
-      icon: '⚡',
-    },
-  ]
+  const bodyRef = useReveal<HTMLDivElement>()
 
   return (
     <section id="about" className="relative px-6 py-32">
@@ -39,11 +64,10 @@ export default function About() {
         />
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30, filter: 'blur(8px)' }}
-            whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            ref={bodyRef}
+            data-reveal=""
+            style={{ '--ry': '30px' } as React.CSSProperties}
             className="lg:col-span-7"
           >
             <TiltCard className="glass glass-hover scanlines relative h-full overflow-hidden rounded-2xl p-8 md:p-10">
@@ -75,57 +99,32 @@ export default function About() {
 
                 <div className="mt-8 grid gap-2 font-mono text-sm">
                   <div className="code-line">
-                    <span className="kw">const</span>{' '}
-                    <span className="fn">stack</span> ={' '}
+                    <span className="kw">const</span> <span className="fn">stack</span>{' '}
+                    ={' '}
                     <span className="str">
-                      ['c++', 'python', 'arduino', 'esp32', 'mqtt']
+                      ['c++', 'python', 'esp-idf', 'mqtt', 'django', 'react']
                     </span>
                     ;
                   </div>
                   <div className="code-line">
                     <span className="kw">while</span> (alive){' '}
-                    <span className="num">{'{'}</span> build(); break(); fix();
-                    ship(); <span className="num">{'}'}</span>
+                    <span className="num">{'{'}</span> solder(); flash(); debug();
+                    deploy(); <span className="num">{'}'}</span>
                   </div>
                 </div>
               </div>
             </TiltCard>
-          </motion.div>
+          </div>
 
           <div className="grid gap-4 lg:col-span-5">
-            {facts.map((f, i) => (
-              <motion.div
+            {FACTS.map((f, i) => (
+              <Fact
                 key={f.label}
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-60px' }}
-                transition={{
-                  duration: 0.6,
-                  delay: i * 0.1,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <TiltCard className="glass glass-hover group flex items-center gap-4 rounded-xl p-5">
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-xl"
-                    style={{
-                      background:
-                        'linear-gradient(135deg, rgba(179,71,255,0.3), rgba(90,247,255,0.2))',
-                      boxShadow: '0 0 20px rgba(179,71,255,0.25)',
-                    }}
-                  >
-                    {f.icon}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-widest text-mist-2">
-                      {f.label}
-                    </div>
-                    <div className="truncate text-base font-semibold text-white">
-                      {f.value}
-                    </div>
-                  </div>
-                </TiltCard>
-              </motion.div>
+                label={t(f.label)}
+                value={t(f.value)}
+                icon={f.icon}
+                index={i}
+              />
             ))}
           </div>
         </div>

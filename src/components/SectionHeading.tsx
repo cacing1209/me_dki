@@ -1,5 +1,5 @@
-import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
+import { useReveal } from '../lib/reveal'
 
 type Props = {
   index: string
@@ -9,29 +9,30 @@ type Props = {
 }
 
 export default function SectionHeading({ index, title, subtitle, children }: Props) {
+  const eyebrowRef = useReveal<HTMLDivElement>()
+  const titleRef = useReveal<HTMLHeadingElement>()
+
   return (
     <div className="mb-12 flex flex-col items-start gap-3">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.4em] text-[#5af7ff]"
+      <div
+        ref={eyebrowRef}
+        data-reveal=""
+        style={{ '--ry': '20px' } as React.CSSProperties}
+        className="flex items-center gap-3 font-mono text-xs tracking-[0.4em] text-[#5af7ff] uppercase"
       >
         <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#5af7ff]" />
         <span>{index}</span>
         <span className="text-mist-2">// {subtitle ?? title}</span>
-      </motion.div>
+      </div>
 
-      <motion.h2
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl md:text-6xl"
+      <h2
+        ref={titleRef}
+        data-reveal=""
+        style={{ '--ry': '30px', '--rd': '0.1s' } as React.CSSProperties}
+        className="font-display text-4xl leading-tight font-bold text-white sm:text-5xl md:text-6xl"
       >
         <span className="text-gradient">{title}</span>
-      </motion.h2>
+      </h2>
 
       {children}
     </div>

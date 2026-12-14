@@ -1,94 +1,83 @@
-import { useEffect, useState } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 
+// Pointer position is written straight to `transform` from a single rAF that
+// only runs while the mouse actually moves. No springs, no React state per
+// frame, and no large blurred layer trailing the cursor.
 export default function CustomCursor() {
-  const x = useMotionValue(-100)
-  const y = useMotionValue(-100)
-  const dotX = useSpring(x, { damping: 35, stiffness: 800, mass: 0.3 })
-  const dotY = useSpring(y, { damping: 35, stiffness: 800, mass: 0.3 })
-  const ringX = useSpring(x, { damping: 22, stiffness: 220, mass: 0.6 })
-  const ringY = useSpring(y, { damping: 22, stiffness: 220, mass: 0.6 })
-
-  const [hover, setHover] = useState(false)
-  const [enabled, setEnabled] = useState(true)
+  const dotRef = useRef<HTMLDivElement>(null)
+  const ringRef = useRef<HTMLDivElement>(null)
+  const [enabled, setEnabled] = useState(false)
 
   useEffect(() => {
-    const isTouch = window.matchMedia('(hover: none)').matches
-    if (isTouch) {
-      setEnabled(false)
-      return
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return
+    setEnabled(true)
+  }, [])
+
+  useEffect(() => {
+    if (!enabled) return
+
+    let x = -100
+    let y = -100
+    let ringX = -100
+    let ringY = -100
+    let raf = 0
+
+    const frame = () => {
+      // ring lags the dot with a cheap exponential ease
+      ringX += (x - ringX) * 0.18
+      ringY += (y - ringY) * 0.18
+
+      const dot = dotRef.current
+      const ring = ringRef.current
+      if (dot) dot.style.transform = `translate3d(${x}px, ${y}px, 0)`
+      if (ring) ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`
+
+      // stop the loop once the ring has caught up — idle costs nothing
+      if (Math.abs(x - ringX) < 0.5 && Math.abs(y - ringY) < 0.5) {
+        raf = 0
+        return
+      }
+      raf = requestAnimationFrame(frame)
     }
+
     const move = (e: MouseEvent) => {
-      x.set(e.clientX)
-      y.set(e.clientY)
+      x = e.clientX
+      y = e.clientY
+      if (!raf) raf = requestAnimationFrame(frame)
     }
+
     const over = (e: MouseEvent) => {
-      const t = e.target as HTMLElement
-      const interactive = t.closest('a, button, input, textarea, [data-cursor="hover"]')
-      setHover(Boolean(interactive))
+      const target = e.target as HTMLElement
+      const interactive = target.closest(
+        'a, button, input, textarea, [data-cursor="hover"]',
+      )
+      dotRef.current?.classList.toggle('is-hover', Boolean(interactive))
+      ringRef.current?.classList.toggle('is-hover', Boolean(interactive))
     }
-    window.addEventListener('mousemove', move)
-    window.addEventListener('mouseover', over)
+
+    window.addEventListener('mousemove', move, { passive: true })
+    window.addEventListener('mouseover', over, { passive: true })
     return () => {
+      if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mouseover', over)
     }
-  }, [x, y])
+  }, [enabled])
 
   if (!enabled) return null
 
   return (
     <>
-      <motion.div
+      <div
+        ref={dotRef}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[9999] mix-blend-difference"
-        style={{ x: dotX, y: dotY }}
-      >
-        <div
-          className="rounded-full bg-white"
-          style={{
-            width: hover ? 14 : 8,
-            height: hover ? 14 : 8,
-            transform: 'translate(-50%, -50%)',
-            transition: 'width 0.18s, height 0.18s',
-          }}
-        />
-      </motion.div>
-      <motion.div
+        className="cursor-dot pointer-events-none fixed top-0 left-0 z-[9999] mix-blend-difference"
+      />
+      <div
+        ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[9998]"
-        style={{ x: ringX, y: ringY }}
-      >
-        <div
-          className="rounded-full"
-          style={{
-            width: hover ? 56 : 36,
-            height: hover ? 56 : 36,
-            transform: 'translate(-50%, -50%)',
-            border: '1.5px solid rgba(179,71,255,0.8)',
-            boxShadow: '0 0 24px rgba(179,71,255,0.45)',
-            transition: 'width 0.25s, height 0.25s',
-            backdropFilter: 'invert(0.05)',
-          }}
-        />
-      </motion.div>
-      <motion.div
-        aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[9990]"
-        style={{ x: ringX, y: ringY }}
-      >
-        <div
-          className="rounded-full"
-          style={{
-            width: 320,
-            height: 320,
-            transform: 'translate(-50%, -50%)',
-            background:
-              'radial-gradient(circle, rgba(179,71,255,0.18) 0%, rgba(90,247,255,0.06) 35%, transparent 65%)',
-            filter: 'blur(2px)',
-          }}
-        />
-      </motion.div>
+        className="cursor-ring pointer-events-none fixed top-0 left-0 z-[9998]"
+      />
     </>
   )
 }

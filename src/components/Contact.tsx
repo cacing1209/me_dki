@@ -1,8 +1,8 @@
-import { motion } from 'framer-motion'
 import { useState } from 'react'
 import SectionHeading from './SectionHeading'
 import TiltCard from './TiltCard'
 import { useT } from '../lib/i18n'
+import { useReveal } from '../lib/reveal'
 import { IG_ACCOUNT } from '../lib/socials'
 
 type Props = {
@@ -40,7 +40,7 @@ function FloatingField({ id, label, type = 'text', textarea, value, onChange }: 
       <div
         className={`relative overflow-hidden rounded-xl border transition-all duration-300 ${
           focus
-            ? 'border-[#b347ff]/70 bg-white/[0.04] shadow-[0_0_0_4px_rgba(179,71,255,0.12),0_0_24px_rgba(179,71,255,0.25)]'
+            ? 'border-[#b347ff]/70 bg-white/[0.04] shadow-[0_0_0_4px_rgba(179,71,255,0.12)]'
             : 'border-white/10 bg-white/[0.02]'
         }`}
       >
@@ -49,27 +49,23 @@ function FloatingField({ id, label, type = 'text', textarea, value, onChange }: 
         ) : (
           <input {...common} type={type} />
         )}
-        <motion.label
+        <label
           htmlFor={id}
-          animate={{
+          className="pointer-events-none absolute left-4 font-mono tracking-widest uppercase transition-all duration-200"
+          style={{
             top: active ? 6 : 16,
             fontSize: active ? 10 : 13,
             color: focus ? '#5af7ff' : active ? '#b347ff' : '#8a82a8',
           }}
-          transition={{ duration: 0.2 }}
-          className="pointer-events-none absolute left-4 font-mono uppercase tracking-widest"
         >
           {active ? `// ${label}` : label}
-        </motion.label>
-        <motion.span
+        </label>
+        <span
           aria-hidden
-          className="absolute bottom-0 left-0 h-px"
-          initial={{ width: 0 }}
-          animate={{ width: focus ? '100%' : 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute bottom-0 left-0 h-px w-full origin-left transition-transform duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
+            transform: `scaleX(${focus ? 1 : 0})`,
             background: 'linear-gradient(90deg, #b347ff, #5af7ff, #ff3df0)',
-            boxShadow: '0 0 8px rgba(90,247,255,0.6)',
           }}
         />
       </div>
@@ -90,6 +86,8 @@ export default function Contact({ email, phone }: Props) {
   const [from, setFrom] = useState('')
   const [msg, setMsg] = useState('')
   const [sent, setSent] = useState(false)
+  const cardRef = useReveal<HTMLDivElement>()
+  const formRef = useReveal<HTMLFormElement>()
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -114,18 +112,17 @@ export default function Contact({ email, phone }: Props) {
         />
 
         <div className="grid gap-8 lg:grid-cols-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          <div
+            ref={cardRef}
+            data-reveal=""
+            style={{ '--ry': '30px' } as React.CSSProperties}
             className="lg:col-span-5"
           >
             <TiltCard className="glass glass-hover scanlines relative overflow-hidden rounded-2xl p-8">
               <div className="absolute -top-16 -right-16 h-48 w-48 rounded-full bg-[#5af7ff]/25 blur-3xl" />
 
               <div className="relative">
-                <p className="font-mono text-xs uppercase tracking-widest text-[#5af7ff]">
+                <p className="font-mono text-xs tracking-widest text-[#5af7ff] uppercase">
                   {t('contact.hint')}
                 </p>
                 <h3 className="mt-2 font-display text-3xl font-bold text-white">
@@ -145,7 +142,7 @@ export default function Contact({ email, phone }: Props) {
                         ☏
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[10px] uppercase tracking-widest text-mist-2">
+                        <div className="text-[10px] tracking-widest text-mist-2 uppercase">
                           {t('contact.phone_label')}
                         </div>
                         <div className="truncate text-white group-hover:text-[#5af7ff]">
@@ -163,7 +160,7 @@ export default function Contact({ email, phone }: Props) {
                         ✉
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[10px] uppercase tracking-widest text-mist-2">
+                        <div className="text-[10px] tracking-widest text-mist-2 uppercase">
                           {t('contact.email_label')}
                         </div>
                         <div className="truncate text-white group-hover:text-[#b347ff]">
@@ -175,39 +172,28 @@ export default function Contact({ email, phone }: Props) {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  {socials.map((s, i) => (
-                    <motion.a
+                  {socials.map((s) => (
+                    <a
                       key={s.label}
                       href={s.href}
                       target="_blank"
                       rel="noreferrer"
-                      initial={{ opacity: 0, scale: 0.6 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      whileHover={{ y: -4, rotate: [0, -6, 6, 0] }}
-                      transition={{
-                        delay: 0.2 + i * 0.07,
-                        type: 'spring',
-                        stiffness: 280,
-                        damping: 18,
-                      }}
-                      className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-sm text-white transition-all hover:border-[#b347ff]/60 hover:bg-[#b347ff]/10 hover:shadow-[0_0_18px_rgba(179,71,255,0.45)]"
+                      className="grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-white/[0.03] text-sm text-white transition-all hover:-translate-y-1 hover:border-[#b347ff]/60 hover:bg-[#b347ff]/10"
                       aria-label={s.label}
                     >
                       {s.glyph}
-                    </motion.a>
+                    </a>
                   ))}
                 </div>
               </div>
             </TiltCard>
-          </motion.div>
+          </div>
 
-          <motion.form
+          <form
+            ref={formRef}
             onSubmit={submit}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
-            transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            data-reveal=""
+            style={{ '--ry': '30px', '--rd': '0.15s' } as React.CSSProperties}
             className="neon-border lg:col-span-7"
           >
             <div className="relative z-[2] space-y-5 p-8">
@@ -251,18 +237,13 @@ export default function Contact({ email, phone }: Props) {
                   {t('contact.privacy')}
                 </p>
 
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.04, y: -2 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="btn-magnetic shine"
-                >
+                <button type="submit" className="btn-magnetic shine">
                   <span>{sent ? t('contact.sent') : t('contact.transmit')}</span>
                   <span aria-hidden>{sent ? '⚡' : '→'}</span>
-                </motion.button>
+                </button>
               </div>
             </div>
-          </motion.form>
+          </form>
         </div>
       </div>
     </section>

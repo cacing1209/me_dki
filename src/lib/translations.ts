@@ -44,8 +44,8 @@ export const translations = {
     id: 'yang hidup di antara meja solder dan terminal. Aku prototyping pakai',
   },
   'about.body1_tail': {
-    en: ", wire up sensors, ship dashboards, and design my own PCBs in EasyEDA when off-the-shelf modules don't cut it.",
-    id: ', sambung sensor, kirim dashboard, dan desain PCB sendiri di EasyEDA kalau modul jadi nggak cukup.',
+    en: ", wire up sensors, design my own PCBs in EasyEDA when off-the-shelf modules don't cut it — then build the backend and dashboard that the devices report to.",
+    id: ', sambung sensor, desain PCB sendiri di EasyEDA kalau modul jadi nggak cukup — lalu bikin backend dan dashboard tempat device itu melapor.',
   },
   'about.body2_pre': {
     en: 'Background as an HVAC team lead and medical-equipment technician taught me to debug systems that',
@@ -53,8 +53,8 @@ export const translations = {
   },
   'about.body2_emph': { en: 'cannot', id: 'tidak boleh' },
   'about.body2_post': {
-    en: 'fail. Today I bring that mindset to smart systems, MQTT pipelines, and weekend CTFs — building things that talk to each other, with security baked in.',
-    id: 'gagal. Sekarang mindset itu kubawa ke smart system, pipeline MQTT, dan CTF akhir pekan — bikin hal-hal yang ngobrol satu sama lain, security sudah jadi bagiannya.',
+    en: 'fail. Today that mindset runs through the whole chain: firmware on the bench, MQTT and HTTP in between, Django/React behind Docker — shipped to school lockers, laundry outlets, fuel sites, and arcade rigs.',
+    id: 'gagal. Sekarang mindset itu kebawa ke seluruh rantai: firmware di meja kerja, MQTT dan HTTP di tengah, Django/React di balik Docker — terpasang di loker sekolah, outlet laundry, site BBM, dan rig arcade.',
   },
   'about.fact_discipline': { en: 'discipline', id: 'bidang' },
   'about.fact_discipline_v': {
@@ -65,11 +65,11 @@ export const translations = {
   'about.fact_years_v': { en: '2020 → present', id: '2020 → sekarang' },
   'about.fact_learning': { en: 'currently_learning', id: 'sedang_belajar' },
   'about.fact_learning_v': {
-    en: 'Docker · MQTT · CTF',
-    id: 'Docker · MQTT · CTF',
+    en: 'ESP-IDF · FreeRTOS · CTF',
+    id: 'ESP-IDF · FreeRTOS · CTF',
   },
   'about.fact_lang': { en: 'native_lang', id: 'bahasa_utama' },
-  'about.fact_lang_v': { en: 'C / C++ / Python', id: 'C / C++ / Python' },
+  'about.fact_lang_v': { en: 'C++ / Python / TS', id: 'C++ / Python / TS' },
 
   // ─── Skills ───
   'skills.idx': { en: '02', id: '02' },
@@ -94,15 +94,15 @@ export const translations = {
   'proj.deployed': { en: 'deployed.exe', id: 'terdeploy.exe' },
   'proj.see_on_ig': { en: 'watch on IG →', id: 'tonton di IG →' },
   'proj.tagline': {
-    en: '// from schematic to soldered board',
-    id: '// dari skematik sampai board jadi',
+    en: '// schematic → firmware → dashboard',
+    id: '// skematik → firmware → dashboard',
   },
-  'proj.side_builds': { en: '// builds', id: '// proyek' },
+  'proj.side_builds': { en: '// domains', id: '// bidang' },
   'proj.side_flow': { en: '// pcb.flow', id: '// alur.pcb' },
-  'proj.b_water': { en: 'water sensor dashboard', id: 'dashboard sensor air' },
-  'proj.b_locker': { en: 'school locker doorlock', id: 'doorlock loker sekolah' },
-  'proj.b_motor': { en: 'rfid keyless motorcycle', id: 'keyless motor rfid' },
-  'proj.b_nurse': { en: 'nurse-call system', id: 'sistem nurse call' },
+  'proj.b_water': { en: 'firmware & custom pcb', id: 'firmware & pcb custom' },
+  'proj.b_locker': { en: 'access control & rfid', id: 'kontrol akses & rfid' },
+  'proj.b_motor': { en: 'mqtt & edge gateway', id: 'mqtt & edge gateway' },
+  'proj.b_nurse': { en: 'web dashboard & ops', id: 'dashboard web & operasional' },
 
   // ─── IG Highlights strip (inside Projects) ───
   'hl.eyebrow': {

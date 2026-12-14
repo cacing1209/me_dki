@@ -1,9 +1,20 @@
 experience
--serabutan ioT enginerr membuat smart system dengan device local esp32,esp3266,arduinomega,raspbery stak:c++python,c,database pakai doker masih belajar
--2022 pernah jadi teknisi alatkesehatan di rssa malang memperbaiki alat xray,dental,infuspump,ekg,ecg,treadmill,
--2020 teknisi pendingin airconditioner casset,split,sentral sebagai team lead dan teknisi lapangan
+-[IoT Engineer] serabutan iot engineer, bikin smart system device lokal esp32, esp8266, arduinomega, stm32. stack c++, python, platformio. pcb custom schematic easyeda, board jlcpcb, part lcsc
+-[IoT Backend & Dashboard] bikin backend + dashboard buat alat sendiri: django, react, postgresql, docker, mqtt, electron. dari firmware sampai web yang dipakai operasional
+-2022 [Medical Equipment Technician] teknisi alatkesehatan di rssa malang memperbaiki alat xray, dental, infuspump, ekg, ecg, treadmill
+-2020 [HVAC Team Lead & Field Technician] teknisi pendingin airconditioner casset, split, sentral sebagai team lead dan teknisi lapangan
 
 project:
--iot engineer builds: sensor air dashboard, doorlock locker sekolah, keyless motor rfid, nurse call system. custom pcb scematic by easyeda dan jlcpcb, part by lcsc
+-[Inventory & Ops Platform] sistem inventory dan operasional: stok per lokasi, perakitan panel iot, peminjaman alat, laporan bast otomatis jadi pptx lalu upload drive, user 3 tingkat, audit log, notifikasi discord. django, react, postgresql, docker
+-[RFID Locker Controller] controller loker sekolah: arduinomega2560 + ethernet + pn532, kartu rfid buka loker, log tiap kejadian ke kartu sd, kartu admin buat open all. c++
+-[Locker Dashboard] aplikasi kontrol loker mode desktop dan web: scan controller satu subnet otomatis, assign uid massal, tarik data siswa, event log. electron, react, node.js, vite
+-[Keyless Engine] keyless ignition motor pakai esp32: tap rfid atau ble dari hp dengan challenge response aes, 10 user disimpan di nvs, provisioning lewat captive portal, blokir brute force per mac
+-[MQTT Flow Meter] monitoring debit air: esp8266 kirim data lewat mqtt, broker dan logger jalan di raspberry, dashboard react, update firmware ota
+-[Edge Gateway Raspberry] gateway di tiap site: ingest data nozzle dari mqtt ke postgresql lalu sync ke cloud backend, jalan di raspberry sebagai binary arm64. bun, prisma
+-[SPI to Ethernet Gateway] gateway wt32-eth01 esp-idf dua core: spi slave terima pesan device di core 1, uplink http di core 0 lewat ethernet dengan cadangan wifi, antrian freertos
+-[LED Matrix Timer] timer panel p5 hub75 di esp32: web async dan littlefs buat atur dari hp, suara lewat dfplayer
+-[Arcade Game Controllers] rig game arcade: 12 strip ws2811 dikontrol tablet lewat http api, ddr pad hx711 kirim injakan ke unity lewat serial, drum pad piezo + dfplayer
+-[FreeRTOS on STM32] port kernel freertos dari source ke stm32 f401, serial lewat usb cdc, upload mode dfu, build platformio
+-[Stock Signal Bot] sinyal saham us: indikator teknikal digabung sentimen berita llm, alert telegram, tiap evaluasi dicatat ke sqlite buat data training. python
 
 contact:085600254072 email:dikilmj@gmail.com

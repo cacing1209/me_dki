@@ -24,17 +24,45 @@ export type AboutData = {
 const TECH_TAGS: Record<string, string> = {
   esp32: 'ESP32',
   esp8266: 'ESP8266',
-  esp3266: 'ESP8266',
+  'esp-idf': 'ESP-IDF',
+  'wt32-eth01': 'WT32-ETH01',
   arduinomega: 'Arduino Mega',
   arduinomega2560: 'Arduino Mega 2560',
-  raspbery: 'Raspberry Pi',
+  stm32: 'STM32',
+  freertos: 'FreeRTOS',
   raspberry: 'Raspberry Pi',
-  ethernetshield: 'Ethernet Shield',
+  pn532: 'PN532',
+  hx711: 'HX711',
+  ws2811: 'WS2811',
+  hub75: 'HUB75',
+  dfplayer: 'DFPlayer',
+  littlefs: 'LittleFS',
+  ota: 'OTA',
+  spi: 'SPI',
+  ethernet: 'Ethernet',
+  ble: 'BLE',
   rfid: 'RFID',
+  nvs: 'NVS',
   aes: 'AES',
   mqtt: 'MQTT',
-  doker: 'Docker',
+  http: 'HTTP',
+  serial: 'Serial',
   docker: 'Docker',
+  django: 'Django',
+  react: 'React',
+  postgresql: 'PostgreSQL',
+  sqlite: 'SQLite',
+  prisma: 'Prisma',
+  bun: 'Bun',
+  'node.js': 'Node.js',
+  electron: 'Electron',
+  vite: 'Vite',
+  unity: 'Unity',
+  telegram: 'Telegram',
+  discord: 'Discord',
+  pptx: 'PPTX',
+  llm: 'LLM',
+  platformio: 'PlatformIO',
   python: 'Python',
   'c++': 'C++',
   c: 'C',
@@ -47,32 +75,22 @@ const TECH_TAGS: Record<string, string> = {
   treadmill: 'Treadmill',
 }
 
-const TITLE_HINTS: { match: RegExp; title: string }[] = [
-  { match: /jlcpcb|engineer builds|custom pcb/i, title: 'IoT Engineering Builds' },
-  { match: /iot|esp32|esp8266|mqtt|smart system/i, title: 'IoT Engineer' },
-  {
-    match: /alatkesehatan|xray|infuspump|ekg|ecg/i,
-    title: 'Medical Equipment Technician',
-  },
-  {
-    match: /pendingin|airconditioner|cassett|split|sentral|ac/i,
-    title: 'HVAC Team Lead & Field Technician',
-  },
-]
-
-function inferTitle(line: string): string {
-  for (const hint of TITLE_HINTS) {
-    if (hint.match.test(line)) return hint.title
-  }
-  return 'Project'
+// `key` may contain +, -, . — plain \b boundaries break on those, so the
+// neighbours are checked explicitly instead.
+function tagRegex(key: string): RegExp {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\w+.-])${escaped}(?![\\w+.-])`, 'i')
 }
 
+const TAG_MATCHERS = Object.entries(TECH_TAGS).map(([key, label]) => ({
+  re: tagRegex(key),
+  label,
+}))
+
 function extractTags(line: string): string[] {
-  const lower = line.toLowerCase()
   const found = new Set<string>()
-  for (const [key, label] of Object.entries(TECH_TAGS)) {
-    const re = new RegExp(`\\b${key.replace(/\+/g, '\\+')}\\b`, 'i')
-    if (re.test(lower)) found.add(label)
+  for (const { re, label } of TAG_MATCHERS) {
+    if (re.test(line)) found.add(label)
   }
   return Array.from(found)
 }
@@ -90,9 +108,25 @@ function cleanItem(line: string): string {
 }
 
 function cleanDescription(text: string): string {
-  // capitalize first char, leave rest
   if (!text) return text
   return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+// Each source line is `-[Title] description` with an optional leading year:
+// `-2022 [Title] description`.
+function splitEntry(line: string) {
+  const cleaned = cleanItem(line)
+  const year = extractYear(cleaned)
+  const titleMatch = cleaned.match(/\[([^\]]+)\]/)
+  const title = titleMatch?.[1].trim() ?? 'Project'
+  const description = cleanDescription(
+    cleaned
+      .replace(titleMatch?.[0] ?? '', '')
+      .replace(year ?? '', '')
+      .replace(/^[-,\s]+/, '')
+      .trim(),
+  )
+  return { year, title, description, tags: extractTags(cleaned) }
 }
 
 export function parseAbout(raw: string): AboutData {
@@ -126,24 +160,12 @@ export function parseAbout(raw: string): AboutData {
 
   const experience: ExperienceItem[] = sections.experience
     .filter((l) => l.length)
-    .map((line) => {
-      const cleaned = cleanItem(line)
-      const year = extractYear(cleaned)
-      const title = inferTitle(cleaned)
-      const tags = extractTags(cleaned)
-      const description = cleanDescription(
-        cleaned.replace(year ?? '', '').replace(/^[-,\s]+/, ''),
-      )
-      return { year, title, description, tags }
-    })
+    .map(splitEntry)
 
   const projects: ProjectItem[] = sections.project
     .filter((l) => l.length)
     .map((line) => {
-      const cleaned = cleanItem(line)
-      const title = inferTitle(cleaned)
-      const tags = extractTags(cleaned)
-      const description = cleanDescription(cleaned)
+      const { title, description, tags } = splitEntry(line)
       return { title, description, tags }
     })
 
